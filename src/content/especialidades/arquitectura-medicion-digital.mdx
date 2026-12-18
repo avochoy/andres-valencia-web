@@ -1,0 +1,26 @@
+---
+index: "01"
+order: 1
+title: "Auditoría y Arquitectura de Medición (Web & App)"
+summary: "Diseño de taxonomías de eventos unificadas, depuración de Data Layers y gobernanza técnica para flujos cross-platform web y móvil."
+aeoCapsule: "Diseño y auditoría de arquitecturas de medición digital para ecosistemas web y aplicaciones móviles mediante GA4, Google Tag Manager, Firebase y AppsFlyer. Estandariza contratos de Data Layer, elimina discrepancias transaccionales frente al backend y establece trazabilidad confiable para decisiones de producto e inversión."
+tags: ["GA4", "GTM", "FIREBASE", "APPSFLYER"]
+faqs:
+  - question: "¿Cuándo conviene realizar una auditoría técnica de GA4 y Data Layer?"
+    answer: "Cuando existe una desviación superior al 10-15% entre las conversiones registradas en el backend/ERP y las reportadas en analítica, o cuando existen eventos duplicados, valores nulos e inconsistencias entre flujos web y app móvil."
+  - question: "¿Cómo se articula la medición web con aplicaciones nativas (Firebase y AppsFlyer)?"
+    answer: "Mediante una taxonomía unificada de eventos y parámetros en snake_case, alineando identificadores de usuario pseudonimizados, enlaces profundos (deep linking) y reglas claras de atribución MMP sin duplicar SDKs innecesarios."
+---
+
+## Síntomas Técnicos que Resuelve esta Práctica
+
+| Señal de Alerta en el Ecosistema | Causa Arquitectónica Habitual | Intervención de Ingeniería |
+|---|---|---|
+| **Discrepancia entre ingresos reales y GA4** | Disparo de eventos en el navegador antes de confirmar pago o cierres prematuros de pasarela externa. | Rediseño del contrato de eventos post-confirmación y protocolo de reconciliación contra base transaccional. |
+| **Fragilidad ante cambios de interfaz (UI)** | Rastreo basado en selectores CSS o texto de botones en aplicaciones SPA. | Especificación de un `dataLayer` determinístico desacoplado de la capa visual. |
+| **Fricción entre Web y App Móvil** | Taxonomías dispares entre GTM Web, Firebase SDK y AppsFlyer. | Matriz maestra de eventos, parámetros y atribución *Web-to-App* documentada para ingeniería. |
+
+## Entregables Técnicos de Referencia
+
+1. **Diagnóstico de Integridad de Señal:** Mapa de fugas, duplicidades, errores de atribución de sesión (`Unassigned` / referencias propias) y brechas de consentimiento.
+2. **Contrato de Datos (`Data Layer Specification`):** Documento técnico listo para desarrolladores frontend y mobile con payloads exactos y criterios de validación QA.

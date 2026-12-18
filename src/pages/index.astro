@@ -1,0 +1,640 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+export const prerender = true;
+
+const problems = [
+  {
+    idx: '[01]',
+    title: 'Discrepancias Backend vs. Analítica',
+    desc: 'Las conversiones registradas en el servidor transaccional no coinciden con las sesiones reportadas en analítica digital, impidiendo auditar el retorno real por canal.',
+  },
+  {
+    idx: '[02]',
+    title: 'Pérdida de señal y restricciones de privacidad',
+    desc: 'Bloqueadores de scripts, limitaciones de cookies en navegadores y flujos de consentimiento mal integrados degradan la atribución y encarecen la puja algorítmica.',
+  },
+  {
+    idx: '[03]',
+    title: 'Ecosistemas MarTech fragmentados',
+    desc: 'Múltiples SDKs redundantes, taxonomías de eventos inconsistentes entre web y app móvil y ausencia de contratos de datos entre ingeniería y marketing.',
+  },
+];
+
+const specialties = [
+  {
+    idx: '01',
+    title: 'Auditoría y Arquitectura de Medición (Web & App)',
+    desc: 'Diseño de taxonomías de eventos unificadas, depuración de Data Layers y gobernanza técnica para flujos cross-platform web y móvil.',
+    tags: ['GA4', 'GTM', 'FIREBASE', 'APPSFLYER'],
+    href: '/especialidades/arquitectura-medicion-digital',
+  },
+  {
+    idx: '02',
+    title: 'Modernización Server-Side, CAPI y Privacidad',
+    desc: 'Despliegue de contenedores server-side, deduplicación determinística entre píxel y API de conversiones y cumplimiento estricto de señales de consentimiento.',
+    tags: ['sGTM', 'S2S', 'META CAPI', 'CONSENT MODE'],
+    href: '/especialidades/server-side-conversion-api',
+  },
+  {
+    idx: '03',
+    title: 'Integraciones MarTech Enterprise y APIs',
+    desc: 'Orquestación de CDPs empresariales, conectores personalizados vía REST y enriquecimiento de eventos en tiempo real desde servicios internos.',
+    tags: ['TEALIUM iQ', 'EVENTSTREAM', 'REST API'],
+    href: '/especialidades/integraciones-martech-apis',
+  },
+];
+
+const labNotes = [
+  {
+    meta: 'LAB-01 // ARQUITECTURA',
+    title: 'Patrones de Data Layer determinístico para aplicaciones SPA y móviles',
+    readTime: '9 min lectura',
+    href: '/lab/patrones-data-layer-deterministico',
+  },
+  {
+    meta: 'LAB-02 // AUDITORÍA',
+    title: 'Protocolo de reconciliación entre transacciones Backend, sGTM y GA4',
+    readTime: '7 min lectura',
+    href: '/lab/reconciliacion-backend-sgtm-ga4',
+  },
+  {
+    meta: 'LAB-03 // GEO & WEB MODERNA',
+    title: 'Estructuración técnica con /llms.txt para visibilidad en motores generativos',
+    readTime: '6 min lectura',
+    href: '/lab/estructuracion-tecnica-llms-txt-geo',
+  },
+];
+---
+
+<BaseLayout pageType="ProfilePage">
+  <!-- 1. HERO SECTION -->
+  <section class="section-block">
+    <div class="swiss-container hero-grid">
+      <div>
+        <p class="mono eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>
+            {SITE.location.toUpperCase()} // {SITE.credentials.toUpperCase()} — ARQUITECTO MARTECH &amp; MEDICIÓN DIGITAL
+          </span>
+        </p>
+
+        <p class="brand-hero">{SITE.name.toUpperCase()}</p>
+
+        <h1>Arquitecturas de medición confiables para ecosistemas digitales complejos.</h1>
+
+        <p class="lead">
+          Diseño, auditoría y modernización de pipelines de analítica digital y atribución
+          determinística. Integración de flujos de eventos sobre GA4, Tealium, AppsFlyer y APIs
+          Server-to-Server para garantizar trazabilidad entre producto y negocio.
+        </p>
+
+        <div class="cta-row">
+          <a href="/lab" class="btn btn-primary">Explorar el Laboratorio <span aria-hidden="true">↗</span></a>
+          <a href="/contacto" class="btn btn-outline">Iniciar una conversación</a>
+        </div>
+      </div>
+
+      <!-- Diagrama Técnico Vertical (Fiel a Stitch: FIG. 01 // PIPELINE DETERMINÍSTICO S2S) -->
+      <aside class="pipeline-card" aria-label="Diagrama de arquitectura Pipeline Determinístico S2S">
+        <div class="pipeline-head mono">
+          <span>FIG. 01 // PIPELINE DETERMINÍSTICO S2S</span>
+          <span class="pipeline-status">STATUS: VERIFIED</span>
+        </div>
+
+        <ol class="pipeline-steps">
+          <li class="pipeline-node node-default">
+            <span class="node-dot dot-dark" aria-hidden="true"></span>
+            <div class="node-copy">
+              <strong>Web / App</strong>
+              <span class="mono">SPA · iOS · ANDROID · BACKEND HOOKS</span>
+            </div>
+            <span class="mono node-idx">[01]</span>
+          </li>
+
+          <li class="pipeline-connector" aria-hidden="true">↓</li>
+
+          <li class="pipeline-node node-surface">
+            <span class="node-dot dot-cobalt" aria-hidden="true"></span>
+            <div class="node-copy">
+              <strong>Data Layer</strong>
+              <span class="mono">ESQUEMA VERSIONADO · CONSENT MODE V2</span>
+            </div>
+            <span class="mono node-idx">[02]</span>
+          </li>
+
+          <li class="pipeline-connector" aria-hidden="true">↓</li>
+
+          <li class="pipeline-node node-cobalt">
+            <span class="node-dot dot-cobalt" aria-hidden="true"></span>
+            <div class="node-copy">
+              <strong>Server-Side / S2S</strong>
+              <span class="mono">sGTM · TEALIUM EVENTSTREAM · DEDUPLICACIÓN</span>
+            </div>
+            <span class="mono node-idx">[03]</span>
+          </li>
+
+          <li class="pipeline-connector" aria-hidden="true">↓</li>
+
+          <li class="pipeline-node node-ink">
+            <span class="node-dot dot-emerald" aria-hidden="true"></span>
+            <div class="node-copy">
+              <strong>Analytics &amp; Ads</strong>
+              <span class="mono">GA4 · APPSFLYER · META CAPI · BIGQUERY</span>
+            </div>
+            <span class="mono node-idx">[04]</span>
+          </li>
+        </ol>
+
+        <div class="pipeline-foot mono">
+          <span>LATENCIA P95: &lt; 45ms</span>
+          <span class="pipeline-schema">S2S_SCHEMA // V2.4</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. PROBLEM SECTION (Retícula Suiza 3 Columnas) -->
+  <section class="section-block">
+    <div class="swiss-container">
+      <h2 class="section-title-narrow">
+        Por qué las organizaciones pierden visibilidad sobre su inversión digital
+      </h2>
+
+      <div class="problem-grid">
+        {problems.map((item) => (
+          <article class="problem-col">
+            <span class="mono problem-idx">{item.idx}</span>
+            <h3>{item.title}</h3>
+            <p>{item.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SPECIALTIES SECTION (Filas Numeradas) -->
+  <section id="especialidades" class="section-block">
+    <div class="swiss-container">
+      <h2 class="section-title">Áreas de Especialización (03)</h2>
+
+      <div class="spec-list">
+        {specialties.map((item) => (
+          <a href={item.href} class="spec-row">
+            <span class="mono spec-idx">({item.idx})</span>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </div>
+            <div class="tag-group mono">
+              {item.tags.map((tag) => (
+                <span class="tag">[{tag}]</span>
+              ))}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FEATURED LAB SECTION (3 Tarjetas Editoriales) -->
+  <section class="section-block">
+    <div class="swiss-container">
+      <h2 class="section-title">Laboratorio Técnico &amp; Arquitecturas de Referencia</h2>
+
+      <div class="lab-grid">
+        {labNotes.map((note) => (
+          <a href={note.href} class="lab-card">
+            <div>
+              <p class="mono lab-meta">{note.meta}</p>
+              <h3>{note.title}</h3>
+            </div>
+            <div class="lab-card-foot">
+              <span class="mono lab-time">{note.readTime}</span>
+              <span class="lab-cta">Leer nota <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CLOSING ASYNCHRONOUS CTA -->
+  <section class="section-block cta-closing-block">
+    <div class="swiss-container closing-inner">
+      <h2 class="closing-heading">
+        ¿Tienes un desafío complejo de medición o integración MarTech?
+      </h2>
+      <a href="/contacto" class="mono closing-link">
+        /contacto/ <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* 1. Hero & Eyebrow con Icono Verde */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    background-color: var(--signal-emerald);
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  .brand-hero {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    color: var(--ink-primary);
+    margin: 0 0 1.25rem;
+    max-width: 14ch;
+  }
+
+  h1 {
+    font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+    line-height: 1.16;
+    color: var(--ink-primary);
+    margin: 0 0 1.25rem;
+    max-width: 22ch;
+  }
+
+  .lead {
+    color: var(--ink-secondary);
+    font-size: 1rem;
+    max-width: 58ch;
+    margin: 0 0 2rem;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+  }
+
+  /* Diagrama Pipeline S2S */
+  .pipeline-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--grid-line);
+    border-radius: var(--radius-sharp);
+    padding: 1.5rem;
+  }
+
+  .pipeline-head,
+  .pipeline-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.6875rem;
+    color: var(--ink-secondary);
+  }
+
+  .pipeline-head {
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--grid-line);
+  }
+
+  .pipeline-foot {
+    padding-top: 1rem;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--grid-line);
+  }
+
+  .pipeline-status {
+    color: var(--signal-emerald);
+    font-weight: 500;
+  }
+
+  .pipeline-schema {
+    color: var(--accent-cobalt);
+    font-weight: 500;
+  }
+
+  .pipeline-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .pipeline-connector {
+    text-align: center;
+    color: var(--accent-cobalt);
+    font-family: var(--font-mono), monospace;
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+
+  .pipeline-node {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sharp);
+    border: 1px solid var(--grid-line);
+  }
+
+  .node-default {
+    background: var(--bg-elevated);
+  }
+
+  .node-surface {
+    background: var(--bg-surface);
+  }
+
+  .node-cobalt {
+    background: var(--bg-elevated);
+    border-color: var(--accent-cobalt);
+  }
+
+  .node-ink {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: #ffffff;
+  }
+
+  .node-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .dot-dark { background: var(--ink-primary); }
+  .dot-cobalt { background: var(--accent-cobalt); }
+  .dot-emerald { background: #10b981; }
+
+  .node-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .node-copy strong {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .node-copy .mono {
+    font-size: 0.6875rem;
+    color: var(--ink-secondary);
+  }
+
+  .node-ink .node-copy .mono,
+  .node-ink .node-idx {
+    color: #a1a8b3;
+  }
+
+  .node-idx {
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .node-cobalt .node-idx {
+    color: var(--accent-cobalt);
+  }
+
+  /* 2. Problem Section (3-Column Swiss Grid) */
+  .section-title-narrow {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    max-width: 24ch;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    margin-bottom: 2.25rem;
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--grid-line);
+  }
+
+  .problem-col {
+    padding-top: 1.75rem;
+    padding-right: 2rem;
+  }
+
+  .problem-col + .problem-col {
+    border-left: 1px solid var(--grid-line);
+    padding-left: 2rem;
+  }
+
+  .problem-idx {
+    display: block;
+    color: var(--accent-cobalt);
+    font-size: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .problem-col h3 {
+    font-size: 1.125rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .problem-col p {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.925rem;
+  }
+
+  /* 3. Specialties Rows */
+  .spec-list {
+    border-top: 1px solid var(--grid-line);
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: 64px 1.45fr 1fr;
+    gap: 1.5rem;
+    padding-block: 1.85rem;
+    border-bottom: 1px solid var(--grid-line);
+    text-decoration: none;
+    color: inherit;
+    align-items: center;
+    transition: background-color 180ms ease;
+  }
+
+  .spec-row:hover {
+    background-color: var(--bg-surface);
+  }
+
+  .spec-idx {
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+  }
+
+  .spec-row h3 {
+    font-size: 1.125rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .spec-row p {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.925rem;
+    max-width: 60ch;
+  }
+
+  .tag-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: flex-end;
+  }
+
+  .tag {
+    background: var(--bg-surface);
+    border: 1px solid var(--grid-line);
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sharp);
+    color: var(--ink-primary);
+    font-size: 0.6875rem;
+  }
+
+  /* 4. Featured Lab Cards (CSS Grid + Flexbox) */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .lab-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.25rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--grid-line);
+    border-radius: var(--radius-sharp);
+    padding: 1.75rem;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 180ms ease, transform 180ms ease;
+  }
+
+  .lab-card:hover {
+    border-color: var(--accent-cobalt);
+    transform: translateY(-2px);
+  }
+
+  .lab-meta {
+    color: var(--accent-cobalt);
+    font-size: 0.6875rem;
+    margin: 0 0 0.85rem;
+  }
+
+  .lab-card h3 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .lab-card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid var(--grid-line);
+  }
+
+  .lab-time {
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+  }
+
+  .lab-cta {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .lab-card:hover .lab-cta {
+    color: var(--accent-cobalt);
+  }
+
+  /* 5. Closing Asynchronous CTA */
+  .cta-closing-block {
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+
+  .closing-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .closing-heading {
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    max-width: 24ch;
+    margin: 0;
+  }
+
+  .closing-link {
+    color: var(--accent-cobalt);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .closing-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Responsive Adaptation */
+  @media (max-width: 960px) {
+    .hero-grid,
+    .problem-grid,
+    .lab-grid,
+    .spec-row {
+      grid-template-columns: 1fr;
+    }
+
+    .problem-col {
+      padding-right: 0;
+      padding-block: 1.5rem;
+    }
+
+    .problem-col + .problem-col {
+      border-left: none;
+      border-top: 1px solid var(--grid-line);
+      padding-left: 0;
+    }
+
+    .tag-group {
+      justify-content: flex-start;
+    }
+  }
+</style>

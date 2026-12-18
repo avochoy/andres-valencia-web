@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+export const prerender = true;
+---
+
+<BaseLayout title={`404 Ruta no encontrada — ${SITE.name}`}>
+  <section class="section-block">
+    <div class="swiss-container">
+      <p class="mono" style="color: var(--accent-cobalt);">[HTTP 404 // RUTA NO ENCONTRADA]</p>
+      <h1>El recurso solicitado no existe en este dominio.</h1>
+      <p style="color: var(--ink-secondary); margin-bottom: 2rem;">
+        Verifica la URL o navega hacia las arquitecturas del Laboratorio.
+      </p>
+      <a href="/" class="btn btn-primary">Volver al Inicio ↗</a>
+    </div>
+  </section>
+</BaseLayout>

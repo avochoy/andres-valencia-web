@@ -1,0 +1,3 @@
+# Archivo: public/.assetsignore
+_worker.js
+_routes.json

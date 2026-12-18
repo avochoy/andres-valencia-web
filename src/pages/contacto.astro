@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FirstPartyForm from '../components/FirstPartyForm.astro';
+import { SITE } from '../data/site';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title={`Conversación Técnica — ${SITE.name}`}
+  description="Canal asincrónico para consultas de arquitectura MarTech, auditorías de medición digital, integraciones Server-to-Server o intercambio técnico."
+  pageType="ContactPage"
+>
+  <section class="section-block">
+    <div class="swiss-container contact-grid">
+      <div class="contact-copy">
+        <p class="mono eyebrow">[CANAL ASINCRÓNICO // FIRST-PARTY DATA LAB]</p>
+        <h1>Iniciemos una conversación técnica.</h1>
+        <p class="lead">
+          Si deseas intercambiar perspectivas sobre arquitectura MarTech, evaluar una auditoría puntual de medición o explorar una colaboración especializada con tu equipo o agencia, escríbeme por este medio.
+        </p>
+
+        <div class="protocol-box">
+          <p class="mono protocol-title">PROTOCOLO DE COMUNICACIÓN &amp; PRIVACIDAD</p>
+          <ul>
+            <li><strong>Modalidad asincrónica:</strong> Revisión y respuesta personal por escrito, sin llamadas imprevistas ni calendarios comerciales automatizados.</li>
+            <li><strong>Arquitectura en vivo:</strong> Este formulario implementa normalización <code>E.164</code> / <code>ISO-2</code>, hashing <code>SHA-256</code> y señales de <code>Consent Mode v2</code> como parte activa del Laboratorio.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <FirstPartyForm />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .eyebrow { color: var(--accent-cobalt); margin: 0 0 0.85rem; }
+  h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 1rem; }
+  .lead { color: var(--ink-secondary); margin-bottom: 2rem; }
+  .protocol-box { background: var(--bg-surface); border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); padding: 1.25rem; }
+  .protocol-title { color: var(--ink-primary); margin: 0 0 0.75rem; font-weight: 500; }
+  .protocol-box ul { margin: 0; padding-left: 1.1rem; color: var(--ink-secondary); font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  @media (max-width: 960px) { .contact-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+export const prerender = true;
+
+const posts = (await getCollection('lab', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+
+const categories = ['TODOS', ...new Set(posts.map((p) => p.data.category.toUpperCase()))];
+---
+
+<BaseLayout
+  title={`Laboratorio de Ingeniería MarTech & Datos — ${SITE.name}`}
+  description="Notas técnicas, arquitecturas de referencia Server-Side, reconciliación de datos y experimentación en web moderna y GEO."
+>
+  <section class="section-block">
+    <div class="swiss-container">
+      <p class="mono eyebrow">[SANDBOX &amp; ARQUITECTURAS DE REFERENCIA]</p>
+      <h1>Laboratorio de Ingeniería MarTech, Datos &amp; Web Moderna.</h1>
+      <p class="lead">
+        Documentación técnica abierta sobre diseño de pipelines determinísticos, arquitecturas <em>Server-to-Server</em>, calidad de señal y estándares semánticos para motores generativos.
+      </p>
+
+      <!-- Barra de filtros ligera sin dependencias -->
+      <div class="filter-bar mono" role="toolbar" aria-label="Filtrar notas por categoría">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['filter-pill', { active: idx === 0 }]}
+            data-filter={cat}
+          >
+            [{cat}{idx === 0 ? ` (${String(posts.length).padStart(2, '0')})` : ''}]
+          </button>
+        ))}
+      </div>
+
+      <div class="lab-list">
+        {posts.map((post) => (
+          <a
+            href={`/lab/${post.id}`}
+            class="lab-row-card"
+            data-category={post.data.category.toUpperCase()}
+          >
+            <div class="card-top mono">
+              <span class="code-badge">{post.data.code} // {post.data.category.toUpperCase()}</span>
+              <time datetime={post.data.publishDate.toISOString()}>
+                {post.data.publishDate.toISOString().slice(0, 10)} · {post.data.readingTime}
+              </time>
+            </div>
+
+            <h2>{post.data.title}</h2>
+            <p class="desc">{post.data.description}</p>
+
+            <div class="card-bottom">
+              <div class="tags mono">
+                {post.data.tags.map((tag) => <span class="tag">[{tag}]</span>)}
+              </div>
+              <span class="read-cta">Leer nota técnica <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
+  const cards = document.querySelectorAll<HTMLElement>('.lab-row-card');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.filter || 'TODOS';
+      buttons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      cards.forEach((card) => {
+        const match = selected === 'TODOS' || card.dataset.category === selected;
+        card.style.display = match ? 'flex' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  .eyebrow { color: var(--accent-cobalt); margin: 0 0 0.75rem; }
+  h1 { font-size: clamp(1.85rem, 3.4vw, 2.75rem); max-width: 24ch; margin-bottom: 1rem; }
+  .lead { color: var(--ink-secondary); max-width: 64ch; margin-bottom: 2.25rem; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--grid-line); }
+  .filter-pill { background: var(--bg-elevated); border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); padding: 0.4rem 0.75rem; font-family: inherit; font-size: 0.75rem; color: var(--ink-secondary); cursor: pointer; }
+  .filter-pill.active, .filter-pill:hover { border-color: var(--accent-cobalt); color: var(--accent-cobalt); background: var(--bg-surface); }
+  .lab-list { display: flex; flex-direction: column; gap: 1.25rem; }
+  .lab-row-card { display: flex; flex-direction: column; gap: 0.85rem; background: var(--bg-surface); border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); padding: clamp(1.25rem, 3vw, 2rem); text-decoration: none; color: inherit; transition: border-color 180ms ease; }
+  .lab-row-card:hover { border-color: var(--accent-cobalt); }
+  .card-top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.75rem; color: var(--ink-secondary); }
+  .code-badge { color: var(--accent-cobalt); font-weight: 500; }
+  .lab-row-card h2 { font-size: clamp(1.25rem, 2.2vw, 1.55rem); margin: 0; }
+  .desc { margin: 0; color: var(--ink-secondary); max-width: 72ch; font-size: 0.96rem; }
+  .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding-top: 0.85rem; border-top: 1px solid var(--grid-line); margin-top: 0.25rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag { background: var(--bg-elevated); border: 1px solid var(--grid-line); padding: 0.15rem 0.45rem; border-radius: var(--radius-sharp); font-size: 0.6875rem; color: var(--ink-primary); }
+  .read-cta { font-size: 0.85rem; font-weight: 600; color: var(--ink-primary); }
+  .lab-row-card:hover .read-cta { color: var(--accent-cobalt); }
+</style>

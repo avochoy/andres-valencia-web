@@ -1,0 +1,326 @@
+<form id="fp-contact-form" class="fp-card" novalidate>
+  <div class="field-grid-2">
+    <div class="field">
+      <label for="firstName">Nombre <span class="req">*</span></label>
+      <input id="firstName" name="firstName" type="text" autocomplete="given-name" required placeholder="Andrés" />
+    </div>
+    <div class="field">
+      <label for="lastName">Apellido <span class="req">*</span></label>
+      <input id="lastName" name="lastName" type="text" autocomplete="family-name" required placeholder="Valencia" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="email">Correo electrónico profesional <span class="req">*</span></label>
+    <input id="email" name="email" type="email" autocomplete="email" required placeholder="nombre@organizacion.com" />
+  </div>
+
+  <div class="field-grid-2">
+    <div class="field">
+      <label for="country">
+        País <span class="req">*</span>
+        <span id="geo-badge" class="mono geo-badge">CF-IPCountry: CO</span>
+      </label>
+      <select id="country" name="country" autocomplete="country" required>
+        <option value="CO" data-dial="+57" selected>Colombia (ISO: CO)</option>
+        <option value="MX" data-dial="+52">México (ISO: MX)</option>
+        <option value="CL" data-dial="+56">Chile (ISO: CL)</option>
+        <option value="PE" data-dial="+51">Perú (ISO: PE)</option>
+        <option value="AR" data-dial="+54">Argentina (ISO: AR)</option>
+        <option value="ES" data-dial="+34">España (ISO: ES)</option>
+        <option value="US" data-dial="+1">Estados Unidos (ISO: US)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="phone">Teléfono / WhatsApp <span class="opt">(opcional — E.164)</span></label>
+      <div class="phone-wrap">
+        <span id="dial-prefix" class="mono dial-prefix">+57</span>
+        <input id="phone" name="phone" type="tel" autocomplete="tel-national" placeholder="300 000 0000" />
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="topic">Motivo de conversación <span class="req">*</span></label>
+    <select id="topic" name="topic" required>
+      <option value="" disabled selected>Selecciona un contexto técnico...</option>
+      <option value="auditoria_medicion">Auditoría / Arquitectura de medición (GA4, Tealium, AppsFlyer)</option>
+      <option value="server_side_capi">Modernización Server-Side Tagging / Conversion APIs</option>
+      <option value="alianza_agencia">Alianza o soporte de arquitectura para Agencia</option>
+      <option value="intercambio_lab">Intercambio técnico / Laboratorio / Networking</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="message">Contexto breve o tecnologías involucradas <span class="req">*</span></label>
+    <textarea
+      id="message"
+      name="message"
+      rows="4"
+      required
+      placeholder="Describe brevemente el ecosistema actual, reto de medición o consulta técnica..."
+    ></textarea>
+  </div>
+
+  <div class="consent-group">
+    <label class="check-row">
+      <input id="privacyAccepted" name="privacyAccepted" type="checkbox" required />
+      <span>Acepto la <a href="/privacidad">Política de Privacidad</a> para recibir respuesta asincrónica a mi mensaje. <span class="req">*</span></span>
+    </label>
+
+    <label class="check-row">
+      <input id="adUserDataConsent" name="adUserDataConsent" type="checkbox" />
+      <span>
+        <strong>Consent Mode v2 (Opcional):</strong> Autorizo el procesamiento pseudonimizado (<code>SHA-256</code>) de mis parámetros de contacto para medición de conversiones de primer origen (<code>ad_user_data</code>).
+      </span>
+    </label>
+  </div>
+
+  <!-- Inspector First-Party Data en Vivo (Nativo <details>, Cero Librerías) -->
+  <details class="lab-inspector">
+    <summary class="mono">[LAB INSPECTOR] Ver normalización First-Party Data y SHA-256 en tiempo real</summary>
+    <div class="inspector-body mono">
+      <div class="insp-row"><span>country (ISO-2 sin hash):</span> <strong id="insp-country" class="ok">"CO"</strong></div>
+      <div class="insp-row"><span>ad_user_data consent:</span> <strong id="insp-consent">"denied"</strong></div>
+      <div class="insp-row"><span>fn_sha256:</span> <code id="insp-fn">—</code></div>
+      <div class="insp-row"><span>ln_sha256:</span> <code id="insp-ln">—</code></div>
+      <div class="insp-row"><span>em_sha256:</span> <code id="insp-em">—</code></div>
+      <div class="insp-row"><span>ph_e164 → sha256:</span> <code id="insp-ph">null (opcional)</code></div>
+    </div>
+  </details>
+
+  <!-- Contenedor reservado sin CLS para Cloudflare Turnstile -->
+  <div id="turnstile-container" class="turnstile-slot"></div>
+
+  <div class="submit-row">
+    <button id="submit-btn" type="submit" class="btn btn-primary">
+      Enviar mensaje asincrónico <span aria-hidden="true">↗</span>
+    </button>
+    <p id="form-status" class="mono form-status" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+
+<script>
+  import {
+    normalizeCountryISO2,
+    normalizeEmail,
+    normalizeName,
+    normalizePhoneE164,
+    sha256Hex,
+  } from '../utils/first-party-data';
+
+  const form = document.getElementById('fp-contact-form') as HTMLFormElement;
+  const countrySelect = document.getElementById('country') as HTMLSelectElement;
+  const dialPrefix = document.getElementById('dial-prefix') as HTMLElement;
+  const geoBadge = document.getElementById('geo-badge') as HTMLElement;
+  const statusEl = document.getElementById('form-status') as HTMLElement;
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+
+  let turnstileToken = '';
+  let widgetId: string | undefined;
+
+  function getDialCode(): string {
+    return countrySelect.selectedOptions[0]?.dataset.dial || '+57';
+  }
+
+  function getCookie(name: string): string | null {
+    const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    return match ? decodeURIComponent(match[2]) : null;
+  }
+
+  function extractGaClientId(): string | null {
+    const raw = getCookie('_ga'); // Ej: GA1.1.123456789.1700000000
+    if (!raw) return null;
+    const parts = raw.split('.');
+    return parts.length >= 4 ? `${parts[2]}.${parts[3]}` : raw;
+  }
+
+  async function updateInspector() {
+    const fn = normalizeName((document.getElementById('firstName') as HTMLInputElement).value);
+    const ln = normalizeName((document.getElementById('lastName') as HTMLInputElement).value);
+    const em = normalizeEmail((document.getElementById('email') as HTMLInputElement).value);
+    const country = normalizeCountryISO2(countrySelect.value);
+    const e164 = normalizePhoneE164((document.getElementById('phone') as HTMLInputElement).value, getDialCode());
+    const consent = (document.getElementById('adUserDataConsent') as HTMLInputElement).checked;
+
+    dialPrefix.textContent = getDialCode();
+    (document.getElementById('insp-country') as HTMLElement).textContent = `"${country}"`;
+
+    const consentNode = document.getElementById('insp-consent') as HTMLElement;
+    consentNode.textContent = consent ? '"granted"' : '"denied"';
+    consentNode.className = consent ? 'ok' : '';
+
+    (document.getElementById('insp-fn') as HTMLElement).textContent = fn ? `${(await sha256Hex(fn)).slice(0, 24)}…` : '—';
+    (document.getElementById('insp-ln') as HTMLElement).textContent = ln ? `${(await sha256Hex(ln)).slice(0, 24)}…` : '—';
+    (document.getElementById('insp-em') as HTMLElement).textContent = em ? `${(await sha256Hex(em)).slice(0, 24)}…` : '—';
+    (document.getElementById('insp-ph') as HTMLElement).textContent = e164
+      ? `${e164} → ${(await sha256Hex(e164)).slice(0, 18)}…`
+      : 'null (opcional)';
+  }
+
+  async function initGeoAndTurnstile() {
+    let siteKey = '1x00000000000000000000AA';
+    try {
+      const res = await fetch('/api/geo');
+      if (res.ok) {
+        const data = await res.json();
+        siteKey = data.turnstileSiteKey || siteKey;
+        const option = Array.from(countrySelect.options).find((o) => o.value === data.country);
+        if (option) countrySelect.value = data.country;
+        geoBadge.textContent = `CF-IPCountry: ${data.country}`;
+      }
+    } catch {
+      // Mantiene fallback CO local
+    }
+    await updateInspector();
+
+    const tryRender = () => {
+      const w = window as Window & { turnstile?: { render: Function; reset: Function } };
+      if (w.turnstile) {
+        widgetId = w.turnstile.render('#turnstile-container', {
+          sitekey: siteKey,
+          theme: 'light',
+          callback: (token: string) => {
+            turnstileToken = token;
+          },
+        });
+      } else {
+        setTimeout(tryRender, 150);
+      }
+    };
+    tryRender();
+  }
+
+  form.addEventListener('input', () => {
+    void updateInspector();
+  });
+
+  // Sincronización accesible aria-invalid al salir de un campo
+  form.querySelectorAll('input, select, textarea').forEach((el) => {
+    el.addEventListener('blur', () => {
+      const field = el as HTMLInputElement;
+      field.setAttribute('aria-invalid', String(!field.checkValidity()));
+    });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      form.querySelectorAll('input, select, textarea').forEach((el) => {
+        const field = el as HTMLInputElement;
+        field.setAttribute('aria-invalid', String(!field.checkValidity()));
+      });
+      statusEl.textContent = 'Revisa los campos obligatorios marcados antes de enviar.';
+      statusEl.className = 'mono form-status err';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    statusEl.textContent = 'Validando y registrando conversación...';
+    statusEl.className = 'mono form-status';
+
+    const params = new URLSearchParams(window.location.search);
+    const adConsent = (document.getElementById('adUserDataConsent') as HTMLInputElement).checked;
+
+    const payload = {
+      firstName: (document.getElementById('firstName') as HTMLInputElement).value,
+      lastName: (document.getElementById('lastName') as HTMLInputElement).value,
+      email: (document.getElementById('email') as HTMLInputElement).value,
+      country: countrySelect.value,
+      dialCode: getDialCode(),
+      phone: (document.getElementById('phone') as HTMLInputElement).value,
+      topic: (document.getElementById('topic') as HTMLSelectElement).value,
+      message: (document.getElementById('message') as HTMLTextAreaElement).value,
+      privacyAccepted: (document.getElementById('privacyAccepted') as HTMLInputElement).checked,
+      adUserDataConsent: adConsent,
+      turnstileToken,
+      gaClientId: extractGaClientId(),
+      gclid: params.get('gclid'),
+      fbp: getCookie('_fbp'),
+    };
+
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+
+      if (!res.ok || !result.ok) {
+        throw new Error(result.error || 'No fue posible procesar el envío.');
+      }
+
+      // Actualizar Consent Mode v2 y emitir evento oficial GA4 generate_lead SOLO tras 200 OK
+      const w = window as Window & { dataLayer?: Record<string, unknown>[]; gtag?: Function };
+      w.dataLayer = w.dataLayer || [];
+
+      if (adConsent && typeof w.gtag === 'function') {
+        w.gtag('consent', 'update', { ad_user_data: 'granted' });
+      }
+
+      const dlEvent: Record<string, unknown> = {
+        event: 'generate_lead',
+        event_id: result.leadId, // Clave de deduplicación Browser <-> Server-Side CAPI
+        lead_id: result.leadId,
+        currency: 'USD',
+        value: 100,
+        lead_source: 'website_contact_form',
+        lead_topic: payload.topic,
+      };
+
+      if (adConsent && result.hashedUserData) {
+        dlEvent.user_data = result.hashedUserData;
+      }
+
+      w.dataLayer.push(dlEvent);
+
+      statusEl.textContent = result.simulated
+        ? `[MODO LAB LOCAL] Lead ${result.leadId.slice(0, 8)} validado y generate_lead enviado a dataLayer.`
+        : 'Mensaje recibido. Te responderé personalmente de forma asincrónica.';
+      statusEl.className = 'mono form-status ok';
+      form.reset();
+      await updateInspector();
+    } catch (err) {
+      statusEl.textContent = err instanceof Error ? err.message : 'Error de red al enviar.';
+      statusEl.className = 'mono form-status err';
+    } finally {
+      submitBtn.disabled = false;
+      const w = window as Window & { turnstile?: { reset: Function } };
+      if (w.turnstile && widgetId !== undefined) w.turnstile.reset(widgetId);
+    }
+  });
+
+  void initGeoAndTurnstile();
+</script>
+
+<style>
+  .fp-card { background: var(--bg-elevated); border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); padding: clamp(1.25rem, 3vw, 2rem); display: flex; flex-direction: column; gap: 1.25rem; }
+  .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  label { font-size: 0.875rem; font-weight: 500; color: var(--ink-primary); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+  .req { color: var(--accent-cobalt); }
+  .opt { color: var(--ink-secondary); font-weight: 400; font-size: 0.8125rem; }
+  .geo-badge { font-size: 0.6875rem; background: var(--bg-surface); border: 1px solid var(--grid-line); padding: 0.1rem 0.4rem; border-radius: var(--radius-sharp); color: var(--signal-emerald); }
+  input:not([type="checkbox"]), select, textarea { width: 100%; font-family: inherit; font-size: 1rem; padding: 0.65rem 0.75rem; border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); background: var(--bg-canvas); color: var(--ink-primary); }
+  .phone-wrap { display: grid; grid-template-columns: auto 1fr; }
+  .dial-prefix { display: inline-flex; align-items: center; padding-inline: 0.75rem; background: var(--bg-surface); border: 1px solid var(--grid-line); border-right: none; border-radius: var(--radius-sharp) 0 0 var(--radius-sharp); color: var(--ink-secondary); }
+  .phone-wrap input { border-radius: 0 var(--radius-sharp) var(--radius-sharp) 0; }
+  .consent-group { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 0.25rem; }
+  .check-row { display: grid; grid-template-columns: 18px 1fr; gap: 0.65rem; align-items: start; font-size: 0.84rem; font-weight: 400; color: var(--ink-secondary); cursor: pointer; }
+  .check-row input { margin-top: 0.2rem; accent-color: var(--accent-cobalt); }
+  .check-row a { color: var(--accent-cobalt); }
+  .lab-inspector { background: var(--bg-surface); border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); padding: 0.75rem 1rem; }
+  .lab-inspector summary { cursor: pointer; color: var(--ink-primary); font-weight: 500; font-size: 0.75rem; }
+  .inspector-body { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--grid-line); display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.75rem; color: var(--ink-secondary); }
+  .insp-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .ok { color: var(--signal-emerald); }
+  .err { color: #b91c1c; }
+  .turnstile-slot { min-height: 65px; }
+  .submit-row { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+  .form-status { margin: 0; font-size: 0.75rem; }
+  @media (max-width: 720px) { .field-grid-2 { grid-template-columns: 1fr; } }
+</style>

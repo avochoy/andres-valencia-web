@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title={`Política de Privacidad y Gobernanza de Datos — ${SITE.name}`}
+  description="Política de tratamiento de datos personales (Ley 1581 de 2012 Colombia) y transparencia sobre medición de primer origen y Consent Mode v2."
+>
+  <section class="section-block">
+    <div class="swiss-container prose-wrap">
+      <p class="mono eyebrow">[GOBERNANZA DE DATOS // LEY 1581 DE 2012 — COLOMBIA]</p>
+      <h1>Política de Privacidad y Arquitectura de Consentimiento</h1>
+
+      <h2>1. Responsable del Tratamiento</h2>
+      <p>
+        <strong>{SITE.name}</strong>, actuando como persona natural profesional domiciliada en Bogotá D.C., Colombia, es responsable del tratamiento de los datos suministrados voluntariamente a través del canal asincrónico <code>/contacto</code> en <code>{SITE.url}</code>.
+      </p>
+
+      <h2>2. Finalidades y Separación Estricta de Consentimiento</h2>
+      <p>En coherencia con el principio de privacidad por diseño, este sitio separa técnicamente dos finalidades independientes:</p>
+      <ul>
+        <li><strong>Atención de consultas (Obligatoria al escribir):</strong> Registrar y responder tu mensaje técnico o profesional utilizando infraestructura CRM segura (HubSpot) y protección anti-spam sin perfilado publicitario (Cloudflare Turnstile).</li>
+        <li><strong>Demostración de medición de primer origen (Opcional — Consent Mode v2):</strong> Únicamente si marcas explícitamente la segunda casilla opcional en <code>/contacto</code> (<code>ad_user_data = granted</code>), tus parámetros de contacto se normalizan y transforman irreversiblemente mediante hash criptográfico <code>SHA-256</code> (manteniendo el código de país en estándar <code>ISO-2</code>) para fines de atribución técnica de primer origen. Si no la marcas, el sistema omite por completo el objeto <code>user_data</code>.</li>
+      </ul>
+
+      <h2>3. Derechos de Habeas Data (Titulares)</h2>
+      <p>
+        Como titular de la información tienes derecho en cualquier momento a conocer, actualizar, rectificar, revocar la autorización o solicitar la supresión de tus datos enviando una solicitud escrita a través de <a href="/contacto">/contacto</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prose-wrap { max-width: 760px; }
+  .eyebrow { color: var(--accent-cobalt); margin: 0 0 0.75rem; }
+  h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 1.75rem; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--grid-line); }
+  p, li { color: var(--ink-secondary); font-size: 0.98rem; }
+  ul { display: flex; flex-direction: column; gap: 0.75rem; padding-left: 1.2rem; }
+  a { color: var(--accent-cobalt); }
+</style>

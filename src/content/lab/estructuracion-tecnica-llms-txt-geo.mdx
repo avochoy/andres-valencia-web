@@ -1,0 +1,43 @@
+---
+code: "LAB-03"
+category: "GEO & Web Moderna"
+title: "Estructuración técnica con /llms.txt y Schema.org para motores generativos"
+description: "Arquitectura real de este laboratorio: Astro sobre Cloudflare Workers, grafo de entidades sin ambigüedad y First-Party Data con Web Crypto API."
+aeoCapsule: "La optimización técnica para motores de respuesta y sistemas generativos (AEO/GEO) no garantiza menciones automáticas, pero reduce la ambigüedad semántica. Combinar HTML estático veloz, un grafo conectado en Schema.org y un índice limpio en /llms.txt facilita la extracción verificable por agentes."
+publishDate: 2026-12-18
+readingTime: "6 min lectura"
+tags: ["GEO", "SCHEMA.ORG", "LLMS.TXT", "ASTRO"]
+---
+
+## Ingeniería de Recuperación de Información frente a Promesas Comerciales
+
+Ninguna metodología seria puede garantizar que un modelo de lenguaje cite una marca ante cualquier consulta conversacional, dado el carácter probabilístico de los sistemas generativos. Lo que sí controla la ingeniería web es **eliminar la fricción de rastreo, la ambigüedad de entidades y el ruido estructural del DOM**.
+
+Este mismo dominio (`andres.valenciaoliveros.com`) opera como banco de pruebas vivo bajo cuatro decisiones de arquitectura verificables.
+
+## 1. Desambiguación Explícita mediante Grafo JSON-LD (`@graph`)
+
+Cuando existen homónimos de alta autoridad mediática en un mismo país, depender únicamente de texto plano provoca confusión de entidades en sistemas RAG. La solución aplicada en este sitio conecta un nodo canónico `@id: "#person"` con credenciales verificables (`M.Sc.`), ubicación, perfiles externos (`sameAs`) y autoría directa de cada `TechArticle`:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": "https://andres.valenciaoliveros.com/#person",
+  "name": "Andrés Valencia Oliveros",
+  "jobTitle": "Arquitecto de Soluciones MarTech & Medición Digital",
+  "knowsAbout": ["GA4", "Tealium", "Server-Side Tagging", "AppsFlyer", "Conversion APIs"]
+}
+```
+
+## 2. Índice Dinámico `/llms.txt` Compilado desde el Código
+
+Los rastreadores de agentes de IA desperdician ventana de contexto procesando menús, estilos y scripts. En este repositorio, una ruta estática pre-renderizada en Astro inspecciona las colecciones tipadas en compilación y expone en `/llms.txt` un índice en Markdown puro con las síntesis ejecutivas de cada documento técnico.
+
+## 3. Gobernanza en el Edge y Core Web Vitals
+
+| Capa del Sitio | Decisión de Ingeniería Aplicada | Propósito Técnico |
+|---|---|---|
+| **Renderizado Editorial** | Astro estático (`prerender = true`) con fuentes auto-hospedadas y cero fotos decorativas. | Mantener `LCP < 1.2s`, `CLS = 0` e ingesta HTML inmediata sin requerir ejecución de JavaScript por parte de crawlers. |
+| **Gobernanza WAF para IA** | Permiso explícito en `robots.txt` y reglas de borde para `Googlebot`, `OAI-SearchBot`, `GPTBot`, `ClaudeBot` y `PerplexityBot`. | Evitar que protecciones anti-bot genéricas devuelvan códigos `403` a rastreadores de motores de respuesta legítimos. |
+| **Privacidad por Diseño** | Normalización `E.164` / `ISO-2` y hashing `SHA-256` mediante Web Crypto API condicionado a `Consent Mode v2`. | Demostrar captura limpia de *First-Party Data* en producción sin exponer PII en texto claro hacia herramientas analíticas. |

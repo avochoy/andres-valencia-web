@@ -1,0 +1,148 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const posts = await getCollection('lab', ({ data }) => !data.draft);
+  return posts.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const canonicalUrl = `${SITE.url}/lab/${entry.id}`;
+const personId = `${SITE.url}/#person`;
+
+const extraSchemaNodes = [
+  {
+    '@type': 'TechArticle',
+    '@id': `${canonicalUrl}#techarticle`,
+    headline: entry.data.title,
+    description: entry.data.aeoCapsule,
+    datePublished: entry.data.publishDate.toISOString(),
+    dateModified: (entry.data.updatedDate || entry.data.publishDate).toISOString(),
+    author: { '@id': personId },
+    publisher: { '@id': personId },
+    proficiencyLevel: 'Expert',
+    keywords: entry.data.tags.join(', '),
+    mainEntityOfPage: canonicalUrl,
+    inLanguage: 'es-CO',
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Laboratorio', item: `${SITE.url}/lab` },
+      { '@type': 'ListItem', position: 3, name: entry.data.code, item: canonicalUrl },
+    ],
+  },
+];
+
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  title={`${entry.data.title} — ${SITE.name}`}
+  description={entry.data.description}
+  extraSchemaNodes={extraSchemaNodes}
+>
+  <article class="section-block">
+    <div class="swiss-container">
+      <nav class="mono breadcrumb" aria-label="Ruta de navegación">
+        <a href="/">INICIO</a> / <a href="/lab">LABORATORIO</a> / <span>{entry.data.code}</span>
+      </nav>
+
+      <header class="article-header">
+        <p class="mono meta-line">
+          <span class="accent">{entry.data.code} // {entry.data.category.toUpperCase()}</span>
+          <span>·</span>
+          <time datetime={entry.data.publishDate.toISOString()}>
+            {entry.data.publishDate.toISOString().slice(0, 10)}
+          </time>
+          <span>·</span>
+          <span>{entry.data.readingTime}</span>
+        </p>
+
+        <h1>{entry.data.title}</h1>
+
+        <p class="author-line mono">
+          AUTOR: <strong>{SITE.name.toUpperCase()}</strong> ({SITE.credentials})
+        </p>
+      </header>
+
+      <div class="reading-grid">
+        <!-- Tabla de contenidos lateral fija (Desktop) -->
+        <aside class="toc-sidebar">
+          <p class="mono toc-title">ÍNDICE TÉCNICO</p>
+          <ul class="mono toc-list">
+            {tocItems.map((h) => (
+              <li class:list={[{ 'toc-sub': h.depth === 3 }]}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        <!-- Columna editorial principal (720px máx) -->
+        <div class="prose-column">
+          <div class="aeo-capsule" aria-label="Resumen ejecutivo técnico">
+            <span class="mono aeo-label">[SÍNTESIS EJECUTIVA // AEO]</span>
+            <p>{entry.data.aeoCapsule}</p>
+          </div>
+
+          <div class="prose">
+            <Content />
+          </div>
+
+          <footer class="article-foot">
+            <p class="mono">¿ Enfrentas un escenario similar en tu arquitectura de medición o integraciones ?</p>
+            <a href="/contacto" class="mono accent-link">Conversar asincrónicamente en /contacto/ →</a>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .breadcrumb { color: var(--ink-secondary); font-size: 0.75rem; margin-bottom: 2rem; }
+  .breadcrumb a { color: var(--ink-secondary); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink-primary); }
+  .article-header { padding-bottom: 2rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--grid-line); max-width: 820px; }
+  .meta-line { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--ink-secondary); margin: 0 0 0.85rem; font-size: 0.75rem; }
+  .accent { color: var(--accent-cobalt); font-weight: 500; }
+  h1 { font-size: clamp(1.85rem, 3.5vw, 2.65rem); margin-bottom: 1rem; }
+  .author-line { color: var(--ink-secondary); font-size: 0.75rem; margin: 0; }
+  .reading-grid { display: grid; grid-template-columns: 240px minmax(0, 720px); gap: 3.5rem; align-items: start; }
+  .toc-sidebar { position: sticky; top: 88px; padding-right: 1rem; border-right: 1px solid var(--grid-line); }
+  .toc-title { font-size: 0.7rem; color: var(--ink-primary); font-weight: 600; margin: 0 0 0.75rem; }
+  .toc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.75rem; }
+  .toc-list a { color: var(--ink-secondary); text-decoration: none; line-height: 1.4; display: block; }
+  .toc-list a:hover { color: var(--accent-cobalt); }
+  .toc-sub { padding-left: 0.75rem; }
+  .aeo-capsule { background: var(--bg-surface); border: 1px solid var(--grid-line); border-left: 3px solid var(--accent-cobalt); border-radius: var(--radius-sharp); padding: 1.25rem 1.5rem; margin-bottom: 2.25rem; }
+  .aeo-label { display: block; color: var(--accent-cobalt); font-size: 0.7rem; margin-bottom: 0.45rem; font-weight: 500; }
+  .aeo-capsule p { margin: 0; font-size: 0.98rem; color: var(--ink-primary); }
+  .prose { font-size: 1.05rem; line-height: 1.72; color: var(--ink-primary); }
+  .prose :global(h2) { font-size: 1.5rem; margin-top: 2.5rem; margin-bottom: 0.85rem; padding-top: 1.5rem; border-top: 1px solid var(--grid-line); }
+  .prose :global(h3) { font-size: 1.2rem; margin-top: 1.75rem; margin-bottom: 0.6rem; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin-bottom: 1.25rem; color: #22262c; }
+  .prose :global(pre) { background: var(--bg-surface) !important; color: var(--ink-primary) !important; border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); padding: 1.1rem; overflow-x: auto; font-family: var(--font-mono), monospace; font-size: 0.84rem; margin-block: 1.5rem; }
+  .prose :global(code:not(pre code)) { font-family: var(--font-mono), monospace; font-size: 0.86em; background: var(--bg-surface); padding: 0.15rem 0.35rem; border-radius: 3px; border: 1px solid var(--grid-line); }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin-block: 1.75rem; font-size: 0.9rem; }
+  .prose :global(th), .prose :global(td) { border: 1px solid var(--grid-line); padding: 0.65rem 0.85rem; text-align: left; vertical-align: top; }
+  .prose :global(th) { background: var(--bg-surface); font-family: var(--font-display), sans-serif; font-weight: 600; }
+  .article-foot { margin-top: 3rem; padding: 1.5rem; background: var(--bg-surface); border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .article-foot p { margin: 0; font-size: 0.8rem; color: var(--ink-secondary); }
+  .accent-link { color: var(--accent-cobalt); text-decoration: none; font-weight: 500; }
+  @media (max-width: 960px) {
+    .reading-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .toc-sidebar { position: static; border-right: none; border-bottom: 1px solid var(--grid-line); padding-bottom: 1.25rem; }
+  }
+</style>

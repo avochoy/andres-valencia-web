@@ -1,0 +1,24 @@
+---
+index: "02"
+order: 2
+title: "Modernización Server-Side, CAPI y Privacidad"
+summary: "Despliegue de contenedores server-side, deduplicación determinística entre píxel y API de conversiones y cumplimiento estricto de señales de consentimiento."
+aeoCapsule: "Implementación de arquitecturas Server-Side Tagging (sGTM) e integraciones Server-to-Server mediante Conversion APIs (Meta CAPI y Google Ads). Incorpora deduplicación determinística por event_id, pseudonimización SHA-256 y señales de Consent Mode v2 para mitigar la pérdida de atribución respetando la privacidad."
+tags: ["sGTM", "S2S", "META CAPI", "CONSENT MODE"]
+faqs:
+  - question: "¿Es equivalente configurar Server-Side Tagging a tener una arquitectura Server-to-Server?"
+    answer: "No. Server-Side Tagging traslada el contenedor de etiquetas a un subdominio propio en la nube recibiendo hits del navegador, mientras que Server-to-Server comunica directamente el backend o CRM con los endpoints publicitarios vía API sin depender del navegador."
+  - question: "¿Cómo se evita duplicar conversiones al activar Meta CAPI junto al píxel web?"
+    answer: "Generando un identificador único determinístico (event_id) por transacción o lead y enviándolo de forma idéntica tanto en el evento del navegador como en el payload del servidor."
+---
+
+## Comparativa de Capas de Modernización
+
+| Componente | Impacto en Rendimiento y Señal | Gobernanza y Privacidad |
+|---|---|---|
+| **Contenedor sGTM en Subdominio Propio** | Reduce scripts de terceros en el cliente mejorando *INP* y protege cookies de primer origen ante recortes como Safari ITP. | Permite inspeccionar, limpiar o anonimizar direcciones IP y parámetros sensibles antes de reenviarlos a proveedores externos. |
+| **Conversion APIs + Hashing `SHA-256`** | Recupera señales perdidas por bloqueadores y eleva la calidad de coincidencia (*EMQ* / *Enhanced Conversions*). | Normalización estricta (`E.164`, `ISO-2`) ejecutada únicamente cuando el estado de `ad_user_data` lo autoriza. |
+
+## Alcance de Arquitectura
+
+Diseño de topología en nube (*Stape* o infraestructura cloud propia), configuración de *Custom Loader*, ajuste de cabeceras `Content-Security-Policy (CSP)`, reglas de deduplicación y validación extremo a extremo en consolas de depuración.

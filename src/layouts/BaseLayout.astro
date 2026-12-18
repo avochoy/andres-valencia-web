@@ -1,0 +1,136 @@
+---
+import { Font } from 'astro:assets';
+import SchemaGraph from '../components/SchemaGraph.astro';
+import { SITE } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  pageType?: 'ProfilePage' | 'WebPage' | 'ContactPage' | 'AboutPage';
+  extraSchemaNodes?: Record<string, unknown>[];
+}
+
+const {
+  title = `${SITE.name} — ${SITE.role}`,
+  description = SITE.description,
+  pageType = 'WebPage',
+  extraSchemaNodes = [],
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-mono" />
+
+    <SchemaGraph
+      title={title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      pageType={pageType}
+      extraNodes={extraSchemaNodes}
+    />
+
+    <!-- Consent Mode v2 Default State (Privacy-First) -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'granted',
+        wait_for_update: 500
+      });
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="swiss-container header-inner">
+        <a href="/" class="brand-link">
+          <span class="brand-desktop">{SITE.name.toUpperCase()}</span>
+          <span class="brand-mobile">{SITE.shortBrandMobile}</span>
+        </a>
+        <nav class="nav-desktop" aria-label="Principal">
+          <a href="/#especialidades">Especialidades</a>
+          <a href="/lab">Laboratorio</a>
+          <a href="/sobre-mi">Sobre mí</a>
+          <a href="/contacto" class="btn btn-outline btn-compact">Iniciar conversación</a>
+        </nav>
+        <button class="menu-btn mono" onclick="document.getElementById('mobile-nav').showModal()" aria-label="Abrir menú">
+          MENÚ ☰
+        </button>
+      </div>
+    </header>
+
+    <dialog id="mobile-nav" class="mobile-dialog">
+      <div class="dialog-inner">
+        <div class="dialog-top">
+          <span class="mono">{SITE.shortBrandMobile}</span>
+          <button class="menu-btn mono" onclick="document.getElementById('mobile-nav').close()">CERRAR ✕</button>
+        </div>
+        <nav class="dialog-links" aria-label="Móvil">
+          <a href="/#especialidades" onclick="document.getElementById('mobile-nav').close()">Especialidades</a>
+          <a href="/lab">Laboratorio</a>
+          <a href="/sobre-mi">Sobre mí</a>
+          <a href="/contacto" class="btn btn-primary">Iniciar conversación ↗</a>
+        </nav>
+      </div>
+    </dialog>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="swiss-container footer-inner">
+        <strong class="footer-brand">{SITE.name}</strong>
+        <div class="footer-links">
+          <a href={SITE.sameAs[0]} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={SITE.sameAs[1]} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="/privacidad" class="mono">/privacidad/</a>
+          <a href="/llms.txt" class="mono llms-badge">/llms.txt</a>
+        </div>
+      </div>
+    </footer>
+
+    <style>
+      .site-header { position: sticky; top: 0; z-index: 20; background: rgba(250, 250, 250, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--grid-line); }
+      .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+      .brand-link { color: var(--ink-primary); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.04em; }
+      .brand-mobile, .menu-btn { display: none; }
+      .nav-desktop { display: flex; align-items: center; gap: 2rem; }
+      .nav-desktop a:not(.btn) { color: var(--ink-secondary); text-decoration: none; font-size: 0.9375rem; }
+      .nav-desktop a:not(.btn):hover { color: var(--ink-primary); }
+      .btn-compact { padding: 0.5rem 0.9rem; font-size: 0.875rem; }
+      .site-footer { padding-block: 2rem; background: var(--bg-canvas); }
+      .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.25rem; align-items: center; }
+      .footer-brand { font-family: var(--font-display); font-size: 0.875rem; }
+      .muted { color: var(--ink-secondary); margin: 0.25rem 0 0; }
+      .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; font-size: 0.8125rem; }
+      .footer-links a { color: var(--ink-secondary); text-decoration: none; }
+      .footer-links a:hover { color: var(--ink-primary); }
+      .llms-badge { background: var(--bg-surface); border: 1px solid var(--grid-line); padding: 0.25rem 0.55rem; border-radius: var(--radius-sharp); color: var(--ink-primary) !important; }
+      .mobile-dialog { border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); width: min(92vw, 400px); padding: 1.5rem; background: var(--bg-canvas); }
+      .dialog-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--grid-line); }
+      .dialog-links { display: flex; flex-direction: column; gap: 1.25rem; padding-top: 1.5rem; }
+      .dialog-links a:not(.btn) { color: var(--ink-primary); text-decoration: none; font-size: 1.125rem; font-weight: 600; }
+      @media (max-width: 768px) {
+        .brand-desktop, .nav-desktop { display: none; }
+        .brand-mobile { display: inline; font-size: 0.8125rem; }
+        .menu-btn { display: inline-flex; align-items: center; min-height: 44px; background: transparent; border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); padding: 0.4rem 0.75rem; cursor: pointer; }
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+---
+index: "03"
+order: 3
+title: "Integraciones MarTech Enterprise y APIs"
+summary: "Orquestación de CDPs empresariales, conectores personalizados vía REST y enriquecimiento de eventos en tiempo real desde servicios internos."
+aeoCapsule: "Orquestación e integración de plataformas MarTech empresariales como Tealium iQ, Tealium EventStream y conectores REST personalizados. Conecta eventos transaccionales y cambios de ciclo de vida desde CRM o servicios backend hacia plataformas analíticas y publicitarias en tiempo real con gobernanza técnica."
+tags: ["TEALIUM iQ", "EVENTSTREAM", "REST API"]
+faqs:
+  - question: "¿Por qué conectar el CRM (como HubSpot) de vuelta hacia sGTM y GA4?"
+    answer: "Porque permite optimizar campañas y evaluar canales según leads calificados (qualify_lead) y negocios realmente cerrados (close_convert_lead), en lugar de optimizar algoritmos hacia formularios llenos de contactos no calificados."
+  - question: "¿Cuándo aporta valor Tealium EventStream frente a una configuración estándar de etiquetas?"
+    answer: "En organizaciones con múltiples fuentes web, apps móviles y sistemas legados que requieren un hub centralizado en servidor con gobierno estricto de datos, transformación de eventos y conectores certificados en tiempo real."
+---
+
+## Orquestación entre Negocio, CRM y Plataformas
+
+| Flujo de Integración | Problema que Elimina | Resultado Técnico |
+|---|---|---|
+| **Embudo Closed-Loop CRM → sGTM** | Pujar a ciegas por volumen de formularios (`generate_lead`) sin distinguir calidad comercial. | Emisión automatizada por webhooks firmados de `working_lead`, `qualify_lead` y `close_convert_lead` preservando el `client_id` original. |
+| **Gobierno en Tealium iQ & EventStream** | Ecosistemas corporativos con reglas dispersas, múltiples contenedores y baja trazabilidad de datos sensibles. | Estandarización del *Universal Data Object (UDO)*, especificaciones de eventos y activación limpia en tiempo real. |

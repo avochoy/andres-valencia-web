@@ -1,0 +1,69 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  pageType?: 'ProfilePage' | 'WebPage' | 'ContactPage' | 'AboutPage';
+  extraNodes?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalUrl,
+  pageType = 'WebPage',
+  extraNodes = [],
+} = Astro.props;
+
+const personId = `${SITE.url}/#person`;
+const websiteId = `${SITE.url}/#website`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: SITE.name,
+      alternateName: 'Andrés Valencia',
+      jobTitle: SITE.role,
+      url: SITE.url,
+      sameAs: SITE.sameAs,
+      knowsAbout: SITE.knowsAbout,
+      hasCredential: {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'degree',
+        name: SITE.credentials,
+      },
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Bogotá',
+        addressCountry: 'CO',
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: SITE.url,
+      name: SITE.name,
+      inLanguage: 'es-CO',
+      publisher: { '@id': personId },
+    },
+    {
+      '@type': pageType,
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: title,
+      description,
+      isPartOf: { '@id': websiteId },
+      about: { '@id': personId },
+      inLanguage: 'es-CO',
+    },
+    ...extraNodes,
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

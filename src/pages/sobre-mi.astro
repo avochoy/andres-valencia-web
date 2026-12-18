@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+export const prerender = true;
+
+const stackColumns = [
+  {
+    idx: '01',
+    area: 'ANALÍTICA DIGITAL & MOBILE',
+    items: ['Google Analytics 4 (GA4)', 'Google Tag Manager (Web & Server)', 'Firebase Analytics', 'AppsFlyer (MMP)', 'Diseño de Data Layers & UDO', 'Auditorías de Calidad de Datos'],
+  },
+  {
+    idx: '02',
+    area: 'MARTECH & ADTECH ENTERPRISE',
+    items: ['Tealium iQ Tag Management', 'Tealium EventStream (API Hub)', 'Meta Conversions API (CAPI)', 'Google Ads Enhanced Conversions', 'Atribución Multiplataforma', 'Ciclo Cerrado CRM (HubSpot API)'],
+  },
+  {
+    idx: '03',
+    area: 'ARQUITECTURA, PRIVACIDAD & WEB',
+    items: ['Arquitecturas Server-to-Server (S2S)', 'Integración mediante REST APIs', 'Consent Mode v2 & First-Party Data', 'Hashing SHA-256 & Gobernanza', 'Content Security Policy (CSP)', 'SEO Técnico, Schema.org & /llms.txt'],
+  },
+];
+---
+
+<BaseLayout
+  title={`Sobre mí & Enfoque de Ingeniería — ${SITE.name}`}
+  description="Perfil profesional y tecnológico de Andrés Valencia Oliveros, Magíster en Ingeniería de Sistemas y Arquitecto de Soluciones MarTech."
+  pageType="AboutPage"
+>
+  <section class="section-block">
+    <div class="swiss-container">
+      <p class="mono eyebrow">[PERFIL TÉCNICO &amp; CRITERIO DE ARQUITECTURA]</p>
+      <h1>Ingeniería de sistemas aplicada a ecosistemas de marketing y datos.</h1>
+
+      <div class="about-grid">
+        <aside class="credentials-box">
+          <div class="cred-item">
+            <span class="mono label">IDENTIDAD</span>
+            <strong>{SITE.name}</strong>
+          </div>
+          <div class="cred-item">
+            <span class="mono label">FORMACIÓN DE POSGRADO</span>
+            <strong>{SITE.credentials}</strong>
+          </div>
+          <div class="cred-item">
+            <span class="mono label">PRÁCTICA PRINCIPAL</span>
+            <strong>Ingeniería de Implementación &amp; Arquitectura MarTech</strong>
+          </div>
+          <div class="cred-item">
+            <span class="mono label">UBICACIÓN</span>
+            <strong>Bogotá, Colombia (LATAM)</strong>
+          </div>
+        </aside>
+
+        <div class="narrative">
+          <h2>El puente entre objetivos de negocio e infraestructura en producción</h2>
+          <p>
+            En la mayoría de las organizaciones digitales existe una brecha costosa: los equipos comerciales necesitan señales confiables para asignar presupuesto, mientras los equipos de ingeniería buscan proteger el rendimiento, la seguridad y la mantenibilidad de sus plataformas.
+          </p>
+          <p>
+            Mi trabajo opera exactamente en esa intersección, adoptando los principios de la <strong>Ingeniería Integrada (<em>Forward Deployed Engineering Approach</em>)</strong>: comprender a fondo el problema de negocio y bajar directamente al diseño de esquemas de datos, payloads de APIs, reglas de privacidad y validaciones en servidor hasta que la medición refleje la realidad transaccional.
+          </p>
+          <p>
+            Este sitio funciona como mi repositorio público de arquitecturas de referencia y laboratorio activo de experimentación en analítica moderna, integraciones <em>Server-to-Server</em> y estructuración semántica para buscadores y sistemas generativos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="swiss-container">
+      <h2>Matriz Tecnológica y Dominios de Implementación</h2>
+      <div class="matrix-grid">
+        {stackColumns.map((col) => (
+          <div class="matrix-col">
+            <p class="mono col-head">[{col.idx}] {col.area}</p>
+            <ul>
+              {col.items.map((tech) => <li>{tech}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .eyebrow { color: var(--accent-cobalt); margin: 0 0 0.75rem; }
+  h1 { font-size: clamp(1.85rem, 3.5vw, 2.75rem); max-width: 24ch; margin-bottom: 2.5rem; }
+  .about-grid { display: grid; grid-template-columns: 320px 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .credentials-box { background: var(--bg-surface); border: 1px solid var(--grid-line); border-radius: var(--radius-sharp); padding: 1.5rem; display: flex; flex-direction: column; gap: 1.15rem; }
+  .cred-item { display: flex; flex-direction: column; gap: 0.2rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--grid-line); }
+  .cred-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .label { font-size: 0.6875rem; color: var(--ink-secondary); }
+  .narrative h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+  .narrative p { color: var(--ink-secondary); font-size: 1.02rem; margin-bottom: 1.15rem; max-width: 65ch; }
+  .matrix-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--grid-line); margin-top: 2rem; }
+  .matrix-col { padding-top: 1.75rem; padding-right: 1.75rem; }
+  .matrix-col + .matrix-col { border-left: 1px solid var(--grid-line); padding-left: 1.75rem; }
+  .col-head { color: var(--accent-cobalt); font-weight: 500; margin: 0 0 1rem; font-size: 0.75rem; }
+  .matrix-col ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.94rem; }
+  .matrix-col li::before { content: "— "; color: var(--ink-secondary); font-family: var(--font-mono), monospace; }
+  @media (max-width: 960px) {
+    .about-grid, .matrix-grid { grid-template-columns: 1fr; }
+    .matrix-col { padding-right: 0; padding-block: 1.5rem; }
+    .matrix-col + .matrix-col { border-left: none; border-top: 1px solid var(--grid-line); padding-left: 0; }
+  }
+</style>

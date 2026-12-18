@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+export const prerender = true;
+
+const items = (await getCollection('especialidades')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title={`Áreas de Especialización MarTech — ${SITE.name}`}
+  description="Arquitectura de medición digital Web & App, modernización Server-Side / Conversion APIs e integraciones MarTech empresariales."
+>
+  <section class="section-block">
+    <div class="swiss-container">
+      <p class="mono eyebrow">[DOMINIOS DE PRÁCTICA TÉCNICA]</p>
+      <h1>Áreas de Especialización (0{items.length})</h1>
+      <p class="lead">
+        Intervenciones acotadas de arquitectura, auditoría técnica e integración de sistemas orientadas a garantizar integridad de datos entre producto, ingeniería y negocio.
+      </p>
+
+      <div class="spec-stack">
+        {items.map((item) => (
+          <a href={`/especialidades/${item.id}`} class="spec-card">
+            <span class="mono idx">({item.data.index})</span>
+            <div>
+              <h2>{item.data.title}</h2>
+              <p>{item.data.summary}</p>
+            </div>
+            <div class="tags mono">
+              {item.data.tags.map((t) => <span class="tag">[{t}]</span>)}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .eyebrow { color: var(--accent-cobalt); margin: 0 0 0.75rem; }
+  h1 { font-size: clamp(1.85rem, 3.4vw, 2.65rem); margin-bottom: 1rem; }
+  .lead { color: var(--ink-secondary); max-width: 62ch; margin-bottom: 2.5rem; }
+  .spec-stack { border-top: 1px solid var(--grid-line); }
+  .spec-card { display: grid; grid-template-columns: 64px 1.45fr 1fr; gap: 1.5rem; padding-block: 2rem; border-bottom: 1px solid var(--grid-line); text-decoration: none; color: inherit; align-items: center; transition: background-color 180ms ease; }
+  .spec-card:hover { background-color: var(--bg-surface); }
+  .idx { color: var(--accent-cobalt); }
+  .spec-card h2 { font-size: 1.25rem; margin: 0 0 0.4rem; }
+  .spec-card p { margin: 0; color: var(--ink-secondary); font-size: 0.95rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: flex-end; }
+  .tag { background: var(--bg-surface); border: 1px solid var(--grid-line); padding: 0.2rem 0.5rem; border-radius: var(--radius-sharp); font-size: 0.6875rem; }
+  @media (max-width: 900px) { .spec-card { grid-template-columns: 1fr; } .tags { justify-content: flex-start; } }
+</style>
