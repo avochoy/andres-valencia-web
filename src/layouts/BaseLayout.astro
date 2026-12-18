@@ -45,13 +45,23 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
     <!-- Consent Mode v2 Default State (Privacy-First) -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
+      function gtag(){dataLayer.push(arguments);}
+
+      // 1. Estricto por defecto para Espacio Económico Europeo, Reino Unido y Suiza
       gtag('consent', 'default', {
         ad_storage: 'denied',
         ad_user_data: 'denied',
         ad_personalization: 'denied',
-        analytics_storage: 'granted',
-        wait_for_update: 500
+        analytics_storage: 'denied',
+        region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH']
+      });
+
+      // 2. Colombia y LatAm: analítica agregada First-Party activa (gcs=G101), cero tracking publicitario
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'granted'
       });
     </script>
 
