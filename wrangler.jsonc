@@ -1,0 +1,10 @@
+{
+  "name": "andres-valencia-web",
+  "keep_vars": true,
+  "vars": {
+    "GA4_MEASUREMENT_ID": "G-LTL72L3XSB",
+    "SGTM_ENDPOINT": "https://sgtm.andres.valenciaoliveros.com",
+    "STAPE_SGTM_ENDPOINT": "https://sgtm.andres.valenciaoliveros.com",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG2HAsQ5jdTdRF0S"
+  }
+}
