@@ -43,6 +43,13 @@ async function verifyHubSpotSignatureV3(request: Request, rawBody: string, secre
   return computedBase64 === signature;
 }
 
+export const GET: APIRoute = async () => {
+  return Response.json(
+    { ok: true, endpoint: 'hubspot-s2s-webhook', expectedMethod: 'POST' },
+    { status: 405, headers: { Allow: 'POST' } }
+  );
+};
+
 export const POST: APIRoute = async ({ request }) => {
   const rawBody = await request.text();
 
