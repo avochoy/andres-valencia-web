@@ -16,6 +16,7 @@ export default defineConfig({
       TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG2HAsQ5jdTdRF0S'),
 
       // Secretos requeridos (en local en .dev.vars; nunca en Git)
+      GA4_API_SECRET: bindings.secret(),
       STAPE_SGTM_ENDPOINT: bindings.secret(),
       TURNSTILE_SECRET_KEY: bindings.secret(),
       HUBSPOT_PRIVATE_APP_TOKEN: bindings.secret(),

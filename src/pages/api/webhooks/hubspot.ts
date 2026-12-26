@@ -117,12 +117,40 @@ export const POST: APIRoute = async ({ request }) => {
       };
     }
 
-    // Enviar hit Server-to-Server al Data Client de tu contenedor Stape sGTM
-    await fetch(`${env.STAPE_SGTM_ENDPOINT}/data`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(s2sPayload),
-    });
+    // Enviar hit Server-to-Server
+    const cfEnv = env as unknown as Record<string, string | undefined>;
+    const measurementId = cfEnv.GA4_MEASUREMENT_ID || 'G-LTL72L3XSB';
+
+    if (cfEnv.GA4_API_SECRET) {
+      const mpUrl = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(measurementId)}&api_secret=${encodeURIComponent(cfEnv.GA4_API_SECRET)}`;
+      await fetch(mpUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          client_id: p.ga_client_id || `crm.${item.objectId}`,
+          ...(s2sPayload.user_data ? { user_data: s2sPayload.user_data } : {}),
+          events: [
+            {
+              name: mapped.event,
+              params: {
+                engagement_time_msec: 100,
+                currency: 'USD',
+                value: mapped.defaultValue,
+                lead_id: p.lead_id || String(item.objectId),
+                lead_status: item.propertyValue,
+                ...(mapped.event === 'disqualify_lead'
+                  ? { disqualified_lead_reason: p.disqualified_lead_reason || 'criterio_comercial' }
+                  : {}),
+                ...(mapped.event === 'close_unconvert_lead'
+                  ? { unconvert_lead_reason: p.unconvert_lead_reason || 'sin_cierre' }
+                  : {}),
+              },
+            },
+          ],
+        }),
+      });
+    }
+
   }
 
   return Response.json({ received: true });
