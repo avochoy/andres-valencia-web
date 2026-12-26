@@ -28,14 +28,14 @@ function extractGaSessionData(
   let clientId = '';
   if (cookies.FPID) {
     const decoded = decodeURIComponent(cookies.FPID);
-    const m = decoded.match(/^FPID\d+\.\d+\.(.+)$/);
-    if (m?.) clientId = m;
+    const m = decoded.match(/^FPID\d+\.\d+\.(?<cid>.+)$/);
+    if (m?.groups?.cid) clientId = m.groups.cid;
   }
 
   // 2. Respaldo a cookie _ga o al valor enviado desde el cliente
   if (!clientId && cookies._ga) {
-    const m = cookies._ga.match(/^GA\d+\.\d+\.(.+)$/);
-    if (m?.) clientId = m;
+    const m = cookies._ga.match(/^GA\d+\.\d+\.(?<cid>.+)$/);
+    if (m?.groups?.cid) clientId = m.groups.cid;
   }
   if (!clientId && fallbackClientId) {
     clientId = String(fallbackClientId).replace(/^GA\d+\.\d+\./, '');
@@ -49,9 +49,9 @@ function extractGaSessionData(
   const suffix = measurementId.replace(/^G-/, '');
   const sCookie = cookies[`_ga_${suffix}`];
   if (sCookie) {
-    const gs2 = sCookie.match(/(?:\.|^)s(\d{9,12})(?:\$|\.)/);
-    const gs1 = sCookie.match(/^GS1\.\d+\.(\d{9,12})\./);
-    const sid = gs2?. || gs1?.;
+    const gs2 = sCookie.match(/(?:\.|^)s(?<sid>\d{9,12})(?:\$|\.)/);
+    const gs1 = sCookie.match(/^GS1\.\d+\.(?<sid>\d{9,12})\./);
+    const sid = gs2?.groups?.sid || gs1?.groups?.sid;
     if (sid) sessionId = Number(sid);
   }
 
