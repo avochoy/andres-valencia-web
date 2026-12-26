@@ -266,6 +266,7 @@
         event: 'generate_lead',
         event_id: result.leadId, // Clave de deduplicación Browser <-> Server-Side CAPI
         lead_id: result.leadId,
+        lead_status: 'NEW',
         currency: 'USD',
         value: 100,
         lead_source: 'website_contact_form',
@@ -289,9 +290,11 @@
       statusEl.className = 'mono form-status err';
     } finally {
       submitBtn.disabled = false;
+      turnstileToken = '';
       const w = window as Window & { turnstile?: { reset: Function } };
       if (w.turnstile && widgetId !== undefined) w.turnstile.reset(widgetId);
     }
+
   });
 
   void initGeoAndTurnstile();

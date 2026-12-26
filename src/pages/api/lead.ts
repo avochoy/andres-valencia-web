@@ -152,6 +152,7 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
+    /*
     // 4. Envío Server-to-Server de generate_lead a GA4 Measurement Protocol
     if (cfEnv.GA4_API_SECRET) {
       const mpUrl = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(measurementId)}&api_secret=${encodeURIComponent(cfEnv.GA4_API_SECRET)}`;
@@ -179,6 +180,7 @@ export const POST: APIRoute = async ({ request }) => {
         }),
       });
     }
+    */
 
     return Response.json({
       ok: true,
